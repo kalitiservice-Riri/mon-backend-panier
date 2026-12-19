@@ -5,7 +5,6 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-const PORT = 3000;
 
 // Fitaovana ilaina
 app.use(cors());
@@ -32,7 +31,7 @@ app.post('/admin/login', (req, res) => {
 
 
 
-// 1. Fampifandraisana amin'ny MongoDB (sady miasa local no miasa ao amin'ny mongoAtlas)
+// 1. Fampifandraisana amin'ny MongoDB (sady miasa local no miasa ao amin'ny mongoAtlas )
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/panier";
 mongoose.connect(MONGO_URI)
   .then(() => console.log("Tafiditra soa aman-tsara tamin'ny MongoDB!"))
