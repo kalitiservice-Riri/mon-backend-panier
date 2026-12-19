@@ -32,10 +32,12 @@ app.post('/admin/login', (req, res) => {
 
 
 
-// 1. Fampifandraisana amin'ny MongoDB (Eto izy mampiasa MongoDB miasa ao amin'ny solosainao local)
-mongoose.connect('mongodb://127.0.0.1:27017/monPanierDB')
-    .then(() => console.log('Tafiditra soa aman-tsara tamin\'ny MongoDB!'))
-    .catch((err) => console.log('Olana tamin\'ny fampifandraisana DB:', err));
+// 1. Fampifandraisana amin'ny MongoDB (sady miasa local no miasa ao amin'ny mongoAtlas)
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/panier";
+mongoose.connect(MONGO_URI)
+  .then(() => console.log("Tafiditra soa aman-tsara tamin'ny MongoDB!"))
+  .catch((err) => console.error("Olana MongoDB:", err));
+
 
 // 2. Famoronana "Schema" (Rafitra milaza hoeahoana ny endrik'ilay entana ao anaty DB)
 const produitSchema = new mongoose.Schema({
@@ -191,6 +193,7 @@ app.delete('/commandes/:id', verifierAdmin, async (req, res) => {
     }
 });
 
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Mandeha ny server amin'ny: http://localhost:${PORT}`);
+  console.log(`Mandeha ny server amin'ny port: ${PORT}`);
 });
