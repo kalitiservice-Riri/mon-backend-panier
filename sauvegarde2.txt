@@ -1,0 +1,85 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const app = express();
+const PORT = 3000;
+
+// Fitaovana ilaina
+app.use(cors());
+app.use(express.json());
+
+// 1. Fampifandraisana amin'ny MongoDB (Eto izy mampiasa MongoDB miasa ao amin'ny solosainao local)
+mongoose.connect('mongodb://127.0.0.1:27017/monPanierDB')
+    .then(() => console.log('Tafiditra soa aman-tsara tamin\'ny MongoDB!'))
+    .catch((err) => console.log('Olana tamin\'ny fampifandraisana DB:', err));
+
+// 2. Famoronana "Schema" (Rafitra milaza hoeahoana ny endrik'ilay entana ao anaty DB)
+const produitSchema = new mongoose.Schema({
+    nom: String,
+    prix: Number
+});
+
+// Famoronana "Model"
+const Produit = mongoose.model('Produit', produitSchema);
+
+// 3. ROUTE: Maka ny entana rehetra avy ao amin'ny Database fa tsy avy amin'ny tabilao tsotra intsony
+app.get('/produits', async (req, res) => {
+    try {
+        const produits = await Produit.find(); // Maka ny entana rehetra ao amin'ny MongoDB
+        res.json(produits);
+    } catch (erreur) {
+        res.status(500).json({ message: "Olana tamin'ny server" });
+    }
+});
+
+// Fanaovana Route fanampiny kely: Raha te hampiditra entana vao avy any ivelany (Optionnel ho an'ny fanaovan-tsasatra)
+app.post('/produits', async (req, res) => {
+    try {
+        const nouveauProduit = new Produit({
+            nom: req.body.nom,
+            prix: req.body.prix
+        });
+        await nouveauProduit.save(); // Voatahiry ao amin'ny MongoDB!
+        res.status(201).json(nouveauProduit);
+    } catch (erreur) {
+        res.status(500).json({ message: "Tsy tafiditra ilay entana" });
+    }
+});
+// 1. PUT : Manova entana efa misy araka ny _id-ny
+app.put('/produits/:id', async (req, res) => {
+    try {
+        const produitNovaina = await Produit.findByIdAndUpdate(
+            req.params.id, // Ny ID avy amin'ny URL
+            req.body,      // Ny angona vaovao (ohatra: { nom: "...", prix: 500000 })
+            { new: true, runValidators: true } // Mamerina ilay entana efa voaova
+        );
+
+        if (!produitNovaina) {
+            return res.status(404).json({ message: "Tsy hita io entana io" });
+        }
+
+        res.json(produitNovaina);
+    } catch (err) {
+        res.status(400).json({ message: "Tsy nety ny fanovana: " + err.message });
+    }
+});
+
+// 2. DELETE : Mamafa entana araka ny _id-ny
+app.delete('/produits/:id', async (req, res) => {
+    try {
+        const produitVoafafa = await Produit.findByIdAndDelete(req.params.id);
+
+        if (!produitVoafafa) {
+            return res.status(404).json({ message: "Tsy hita io entana io" });
+        }
+
+        res.json({ message: "Voafafa soa aman-tsara ilay entana!", produit: produitVoafafa });
+    } catch (err) {
+        res.status(400).json({ message: "Tsy nety ny famafana: " + err.message });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Mandeha ny server amin'ny: http://localhost:${PORT}`);
+});
